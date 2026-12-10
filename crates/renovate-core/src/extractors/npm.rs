@@ -141,6 +141,7 @@ pub struct NpmLock {
     pub lockfile_version: Option<u64>,
 }
 
+#[cfg(test)]
 thread_local! {
     pub static TEST_NPM_LOCKS: std::cell::RefCell<std::collections::BTreeMap<String, NpmLock>> =
         const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
@@ -449,15 +450,14 @@ pub fn get_locked_versions(package_files: &mut [NpmPackageFile]) {
             }
         } else if let Some(ref npm_lock_path) = pf.manager_data.npm_lock {
             lock_files.push(npm_lock_path.clone());
-            let lock = if cfg!(test) {
-                crate::extractors::npm::TEST_NPM_LOCKS
-                    .with(|m| m.borrow().get(npm_lock_path).cloned().unwrap_or_default())
-            } else {
-                if !lock_cache.contains_key(npm_lock_path) {
-                    lock_cache.insert(npm_lock_path.clone(), NpmLock::default());
-                }
-                lock_cache.get(npm_lock_path).unwrap().clone()
-            };
+            #[cfg(test)]
+            let lock = TEST_NPM_LOCKS
+                .with(|m| m.borrow().get(npm_lock_path).cloned().unwrap_or_default());
+            #[cfg(not(test))]
+            let lock = lock_cache
+                .entry(npm_lock_path.clone())
+                .or_insert_with(NpmLock::default)
+                .clone();
 
             if let Some(lfv) = lock.lockfile_version {
                 let npm_constraint = match lfv {
@@ -3332,6 +3332,7 @@ pub fn npm_update_dependency(file_content: &str, upgrade: &NpmUpdateUpgrade) -> 
     update_dependency_package_json(file_content, upgrade)
 }
 
+#[cfg(test)]
 mod tests {
     use super::*;
 

@@ -13,6 +13,7 @@
 //! @parity lib/workers/repository/config-migration/common.ts full — getMigrationBranchName (the template for the migrate-config branch name used by create, rebase, pr, index etc.).
 //! @parity `lib/workers/repository/onboarding/pr/base-branch.ts` full — getBaseBranchDesc (0/1/>1 baseBranchPatterns description strings for onboarding PR body; strings + logic match the TS exactly; all covering it() ported in this file's tests).
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use regex::Regex;
