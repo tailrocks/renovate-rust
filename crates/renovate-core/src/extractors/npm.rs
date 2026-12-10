@@ -451,8 +451,8 @@ pub fn get_locked_versions(package_files: &mut [NpmPackageFile]) {
         } else if let Some(ref npm_lock_path) = pf.manager_data.npm_lock {
             lock_files.push(npm_lock_path.clone());
             #[cfg(test)]
-            let lock = TEST_NPM_LOCKS
-                .with(|m| m.borrow().get(npm_lock_path).cloned().unwrap_or_default());
+            let lock =
+                TEST_NPM_LOCKS.with(|m| m.borrow().get(npm_lock_path).cloned().unwrap_or_default());
             #[cfg(not(test))]
             let lock = lock_cache
                 .entry(npm_lock_path.clone())
